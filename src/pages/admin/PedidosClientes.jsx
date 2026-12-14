@@ -1,117 +1,295 @@
-import { useState, useEffect, useCallback } from "react";
-import { cambiarEstadoOrden, cargarPedidosClientes } from "../../services/adminService";
-import { CheckCircle2, XCircle } from "lucide-react";
+import { useState, useEffect } from "react";
+import {
+  CheckCircle2,
+  XCircle,
+  ChevronRight,
+  Calendar,
+  Coffee,
+} from "lucide-react";
+import {
+  cambiarEstadoOrden,
+  cargarPedidosClientes,
+} from "../../services/Admin/adminService";
 
 const ESTADOS_CONFIG = {
-  PENDIENTE:      { label: "Pendiente", color: "bg-yellow-50 text-yellow-700 border-yellow-200", siguiente: ["PAGADO", "CANCELADO"] },
-  PAGADO:         { label: "Pagado", color: "bg-blue-50 text-blue-700 border-blue-200", siguiente: ["EN_PREPARACION", "CANCELADO"] },
-  EN_PREPARACION: { label: "En Preparación", color: "bg-orange-50 text-orange-700 border-orange-200", siguiente: ["LISTO", "CANCELADO"] },
-  LISTO:          { label: "Listo", color: "bg-purple-50 text-purple-700 border-purple-200", siguiente: ["COMPLETADO", "CANCELADO"] },
-  COMPLETADO:     { label: "Completado", color: "bg-green-50 text-green-700 border-green-200", siguiente: [] },
-  CANCELADO:      { label: "Cancelado", color: "bg-red-50 text-red-700 border-red-200", siguiente: [] },
+  PENDIENTE: {
+    label: "Pendiente",
+    color: "bg-yellow-100 text-yellow-700",
+    siguiente: "PAGADO",
+    btnLabel: "Marcar como Pagado",
+  },
+  PAGADO: {
+    label: "Pagado",
+    color: "bg-blue-100 text-blue-700",
+    siguiente: "EN_PREPARACION",
+    btnLabel: "Iniciar Preparación",
+  },
+  EN_PREPARACION: {
+    label: "En Preparación",
+    color: "bg-orange-100 text-orange-700",
+    siguiente: "LISTO",
+    btnLabel: "Marcar como Listo",
+  },
+  LISTO: {
+    label: "Listo para Recoger",
+    color: "bg-purple-100 text-purple-700",
+    siguiente: "COMPLETADO",
+    btnLabel: "Entregado / Completado",
+  },
+  COMPLETADO: {
+    label: "Completado",
+    color: "bg-green-100 text-green-700",
+    siguiente: null,
+  },
+  CANCELADO: {
+    label: "Cancelado",
+    color: "bg-red-100 text-red-700",
+    siguiente: null,
+  },
 };
 
 function PedidosClientes() {
   const [ordenes, setOrdenes] = useState([]);
   const [cargando, setCargando] = useState(true);
 
-  const cargarOrdenes = useCallback(async () => {
-    try {
-      const data = await cargarPedidosClientes();
-      setOrdenes(data);
-    } catch (error) {
-      console.error("Error al cargar", error);
-    } finally {
-      setCargando(false);
-    }
-  }, []);
+  // Fecha de HOY para el filtro por defecto
+  const hoyLocal = new Date();
+  const fechaInicial = `${hoyLocal.getFullYear()}-${String(
+    hoyLocal.getMonth() + 1,
+  ).padStart(2, "0")}-${String(hoyLocal.getDate()).padStart(2, "0")}`;
 
-    useEffect(() => {
-    const initCarga = async () => {
-      await cargarOrdenes();
+  const [fechaFiltro, setFechaFiltro] = useState(fechaInicial);
+  const [page, setPage] = useState(0);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchData = async () => {
+      try {
+        const data = await cargarPedidosClientes();
+        if (isMounted) setOrdenes(data);
+      } catch (error) {
+        console.error("Error al cargar", error);
+      } finally {
+        if (isMounted) setCargando(false);
+      }
     };
-    
-    initCarga();
-  }, [cargarOrdenes]);
+    fetchData();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleCambiarEstado = async (id, nuevoEstado) => {
     try {
       await cambiarEstadoOrden(id, nuevoEstado);
-      cargarOrdenes();
+      const data = await cargarPedidosClientes();
+      setOrdenes(data);
     } catch (error) {
       console.error("Error al editar estado", error);
-      cargarOrdenes();
     }
   };
 
-  if (cargando) return <div className="text-slate-500 text-center mt-10">Cargando órdenes...</div>;
+  const ordenesFiltradas = ordenes.filter((o) => {
+    if (!fechaFiltro) return true;
+    const fechaPedido = o.fecha.split("T")[0];
+    return fechaPedido === fechaFiltro;
+  });
+
+  const ordenesOrdenadas = ordenesFiltradas.sort((a, b) => {
+    const aFinal = ["COMPLETADO", "CANCELADO"].includes(a.estado);
+    const bFinal = ["COMPLETADO", "CANCELADO"].includes(b.estado);
+    if (aFinal && !bFinal) return 1;
+    if (!aFinal && bFinal) return -1;
+    return new Date(a.fecha) - new Date(b.fecha);
+  });
+
+  const itemsPorPagina = 5;
+  const totalPaginas = Math.ceil(ordenesOrdenadas.length / itemsPorPagina);
+  const ordenesPaginadas = ordenesOrdenadas.slice(
+    page * itemsPorPagina,
+    (page + 1) * itemsPorPagina,
+  );
+
+  const formatearHora = (fechaString) => {
+    if (!fechaString) return "";
+    const horaParte = fechaString.split("T")[1]?.split(".")[0];
+    if (!horaParte) return "";
+
+    const [horaStr, minutoStr] = horaParte.split(":");
+    const hora = parseInt(horaStr);
+    const minuto = minutoStr;
+
+    const ampm = hora >= 12 ? "PM" : "AM";
+    const hora12 = hora % 12 || 12;
+
+    return `${hora12}:${minuto} ${ampm}`;
+  };
+
+  if (cargando)
+    return (
+      <div className="text-center mt-10 text-[#006241] font-bold uppercase tracking-wide">
+        Cargando órdenes...
+      </div>
+    );
 
   return (
-    <div className="w-full animate-in fade-in duration-500">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900">Gestión de Órdenes</h1>
-        <p className="text-sm text-slate-500 mt-1">Administra y actualiza el estado de los pedidos.</p>
+    <div className="w-full animate-in fade-in duration-500 max-w-5xl mx-auto">
+      <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4 border-b border-gray-200 pb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-[#1E3932]">
+            Flujo de Pedidos
+          </h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Gestiona los pedidos entrantes paso a paso.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 border border-gray-300 px-3 py-2 bg-white">
+          <Calendar className="w-4 h-4 text-gray-500" />
+          <input
+            type="date"
+            value={fechaFiltro}
+            onChange={(e) => {
+              setFechaFiltro(e.target.value);
+              setPage(0);
+            }}
+            className="text-sm focus:outline-none text-gray-700 bg-transparent"
+          />
+          <button
+            onClick={() => {
+              setFechaFiltro(fechaInicial);
+              setPage(0);
+            }}
+            className="text-xs text-[#006241] font-bold ml-2"
+          >
+            Hoy
+          </button>
+        </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <table className="w-full text-left text-sm text-slate-600">
-          <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
-            <tr>
-              <th className="px-6 py-4">ID</th>
-              <th className="px-6 py-4">Fecha</th>
-              <th className="px-6 py-4">Cliente</th>
-              <th className="px-6 py-4">Total</th>
-              <th className="px-6 py-4">Estado</th>
-              <th className="px-6 py-4">Acciones</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {ordenes.map((orden) => {
-              const config = ESTADOS_CONFIG[orden.estado] || ESTADOS_CONFIG.PENDIENTE;
-              const esFinal = config.siguiente.length === 0;
+      <div className="space-y-4">
+        {ordenesPaginadas.length === 0 ? (
+          <div className="text-center py-10 bg-white border border-gray-200 text-gray-500 font-bold">
+            No hay pedidos registrados para esta fecha.
+          </div>
+        ) : (
+          ordenesPaginadas.map((orden) => {
+            const config =
+              ESTADOS_CONFIG[orden.estado] || ESTADOS_CONFIG.PENDIENTE;
+            const esFinal = !config.siguiente;
 
-              return (
-                <tr key={orden.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="px-6 py-4 font-medium text-slate-900">#{orden.id}</td>
-                  <td className="px-6 py-4">{new Date(orden.fecha).toLocaleString()}</td>
-                  <td className="px-6 py-4">{orden.cliente}</td>
-                  <td className="px-6 py-4 font-semibold text-slate-900">${orden.total.toFixed(2)}</td>
-                  
-                  <td className="px-6 py-4">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${config.color}`}>
-                      {config.label}
-                    </span>
-                  </td>
-                  
-                  <td className="px-6 py-4">
+            return (
+              <div
+                key={orden.id}
+                className={`bg-white border ${
+                  esFinal
+                    ? "border-gray-200 opacity-70"
+                    : "border-gray-300 shadow-sm"
+                } flex flex-col md:flex-row`}
+              >
+                <div className="p-5 md:w-1/3 border-b md:border-b-0 md:border-r border-gray-200 flex flex-col justify-between">
+                  <div>
+                    <div className="flex justify-between items-start mb-2">
+                      <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                        Solicitud #{orden.id}
+                      </span>
+                      <span
+                        className={`px-2 py-1 text-[10px] font-bold uppercase ${config.color}`}
+                      >
+                        {config.label}
+                      </span>
+                    </div>
+                    <p className="font-bold text-[#1E3932] text-lg">
+                      {orden.cliente}
+                    </p>
+                    <p className="text-sm text-gray-500 mt-1 font-medium">
+                      {formatearHora(orden.fecha)} hrs
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-5 flex-1 flex flex-col justify-between bg-gray-50">
+                  <div>
+                    <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">
+                      Productos a preparar
+                    </p>
+                    <ul className="space-y-3">
+                      {orden.detalles?.map((detalle, idx) => (
+                        <li key={idx} className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-white border border-gray-300 flex items-center justify-center shrink-0">
+                            <Coffee className="w-5 h-5 text-gray-400" />
+                          </div>
+
+                          <div className="flex flex-col">
+                            <span className="text-sm font-bold text-[#1E3932]">
+                              {detalle.cantidad}x {detalle.nombreProducto}
+                            </span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 flex justify-end">
                     {esFinal ? (
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
-                        {orden.estado === "COMPLETADO" ? <CheckCircle2 className="w-4 h-4 text-green-500" /> : <XCircle className="w-4 h-4 text-red-500" />}
-                        Finalizada
+                      <span className="flex items-center gap-1.5 text-sm font-bold text-gray-400 uppercase">
+                        {orden.estado === "COMPLETADO" ? (
+                          <CheckCircle2 className="w-5 h-5 text-green-500" />
+                        ) : (
+                          <XCircle className="w-5 h-5 text-red-500" />
+                        )}
+                        Pedido Finalizado
                       </span>
                     ) : (
-                      <select
-                        value=""
-                        onChange={(e) => handleCambiarEstado(orden.id, e.target.value)}
-                        className="bg-white border border-slate-300 text-slate-700 text-sm rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                      <button
+                        onClick={() =>
+                          handleCambiarEstado(orden.id, config.siguiente)
+                        }
+                        className="flex items-center gap-2 bg-[#006241] hover:bg-[#1E3932] text-white px-6 py-2.5 text-sm font-bold transition-colors uppercase tracking-wide"
                       >
-                        <option value="" disabled>Cambiar estado a...</option>
-                        {config.siguiente.map((estadoPermitido) => (
-                          <option key={estadoPermitido} value={estadoPermitido}>
-                            {ESTADOS_CONFIG[estadoPermitido].label}
-                          </option>
-                        ))}
-                      </select>
+                        {config.btnLabel} <ChevronRight className="w-4 h-4" />
+                      </button>
                     )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
+
+      {totalPaginas > 1 && (
+        <div className="flex justify-center items-center gap-2 mt-8">
+          <button
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+            className="px-4 py-2 border border-gray-300 text-sm font-bold disabled:opacity-50 hover:bg-gray-50"
+          >
+            Anterior
+          </button>
+          {Array.from({ length: totalPaginas }, (_, i) => (
+            <button
+              key={i}
+              onClick={() => setPage(i)}
+              className={`w-9 h-9 border text-sm font-bold ${
+                page === i
+                  ? "bg-[#006241] text-white border-[#006241]"
+                  : "bg-white hover:bg-gray-50"
+              }`}
+            >
+              {i + 1}
+            </button>
+          ))}
+          <button
+            disabled={page >= totalPaginas - 1}
+            onClick={() => setPage(page + 1)}
+            className="px-4 py-2 border border-gray-300 text-sm font-bold disabled:opacity-50 hover:bg-gray-50"
+          >
+            Siguiente
+          </button>
+        </div>
+      )}
     </div>
   );
 }
-
 export default PedidosClientes;

@@ -49,54 +49,40 @@ function LoginPage() {
     }
   };
 
-  return (
-    <>
-      <div className="min-h-[60vh] flex items-center justify-center px-4 py-12">
-        <form
-          onSubmit={handleSubmit}
-          className="w-full max-w-md bg-white p-8 rounded-b-4xl"
+   return (
+    <div className="w-full">
+      <h3 className="text-3xl font-extrabold text-[#1E3932] mb-2">Bienvenido de nuevo</h3>
+      <p className="text-gray-500 mb-8 text-sm">Ingresa tus credenciales para acceder.</p>
+      
+      {error.general && <div className="bg-red-50 text-red-600 p-3 text-sm mb-6 border-l-4 border-red-500">{error.general}</div>}
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div>
+          <label className="block text-sm font-bold text-[#1E3932] mb-2 uppercase tracking-wide">Correo</label>
+          <input
+            type="email" name="email" value={formData.email} onChange={handleChange}
+            className="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-[#006241] transition-colors rounded-none"
+          />
+          {error.email && <p className="text-red-500 text-xs mt-1">{error.email[0]}</p>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-bold text-[#1E3932] mb-2 uppercase tracking-wide">Contraseña</label>
+          <input
+            type="password" name="password" value={formData.password} onChange={handleChange}
+            className="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-[#006241] transition-colors rounded-none"
+          />
+          {error.password && <p className="text-red-500 text-xs mt-1">{error.password[0]}</p>}
+        </div>
+
+        <button
+          type="submit" disabled={cargando}
+          className="w-full bg-[#006241] text-white font-bold py-3 hover:bg-[#1E3932] transition-colors disabled:opacity-70 rounded-none uppercase tracking-wide text-sm"
         >
-          <div>
-            <h3 className="text-lg font-medium text-center">Login</h3>
-            {error.general && (
-              <p className="text-red-700 font-medium p-3">{error.general}</p>
-            )}
-            <div className="flex flex-col mb-3">
-              <label>email</label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full border border-black text-black p-2"
-              />
-              {error.email && (
-                <p className="text-red-700 font-medium">{error.email[0]}</p>
-              )}
-            </div>
-            <div className="flex flex-col mb-3">
-              <label>password</label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full border border-black text-black p-2"
-              />
-              {error.password && (
-                <p className="text-red-700 font-medium">{error.password[0]}</p>
-              )}
-            </div>
-            <button
-              type="submit"
-              className="w-full bg-blue-700 text-white font-medium py-3"
-            >
-              {cargando ? "iniciando Sesion" : "Iniciar Seccion"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </>
+          {cargando ? "Ingresando..." : "Iniciar Sesión"}
+        </button>
+      </form>
+    </div>
   );
 }
 

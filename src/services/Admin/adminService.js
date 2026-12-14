@@ -1,6 +1,7 @@
-import api from "./api";
+import api from "../api";
 
-export const cargarPedidosClientes = async () => {
+
+export const cargarPedidosClientes = async() => {
   try {
     const response = await api.get(`/admin/ordenes`);
     return response.data;

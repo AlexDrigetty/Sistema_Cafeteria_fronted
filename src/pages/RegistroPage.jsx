@@ -47,81 +47,48 @@ function RegistroPage() {
   };
 
   return (
-    <>
-      <div className="min-h-[60vh] flex items-center justify-center px-4 py-12">
-        <form
-          onSubmit={handleSubmit}
-          className="w-full max-w-md bg-white p-8 rounded-b-4xl"
+    <div className="w-full">
+      <h3 className="text-3xl font-extrabold text-[#1E3932] mb-2">Crea tu cuenta</h3>
+      <p className="text-gray-500 mb-8 text-sm">Únete a AmberCafe y empieza a pedir.</p>
+      
+      {errores.general && <div className="bg-red-50 text-red-600 p-3 text-sm mb-6 border-l-4 border-red-500">{errores.general}</div>}
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label className="block text-sm font-bold text-[#1E3932] mb-2 uppercase tracking-wide">Nombre completo</label>
+          <input
+            type="text" name="nombre" value={formData.nombre} onChange={handleChange}
+            className="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-[#006241] transition-colors rounded-none"
+          />
+          {errores.nombre && <p className="text-red-500 text-xs mt-1">{errores.nombre[0]}</p>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-bold text-[#1E3932] mb-2 uppercase tracking-wide">Correo</label>
+          <input
+            type="email" name="email" value={formData.email} onChange={handleChange}
+            className="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-[#006241] transition-colors rounded-none"
+          />
+          {errores.email && <p className="text-red-500 text-xs mt-1">{errores.email[0]}</p>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-bold text-[#1E3932] mb-2 uppercase tracking-wide">Contraseña</label>
+          <input
+            type="password" name="password" value={formData.password} onChange={handleChange}
+            className="w-full border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:border-[#006241] transition-colors rounded-none"
+          />
+          {errores.password && <p className="text-red-500 text-xs mt-1">{errores.password[0]}</p>}
+        </div>
+
+        <button
+          type="submit" disabled={cargando}
+          className="w-full bg-[#006241] text-white font-bold py-3 hover:bg-[#1E3932] transition-colors disabled:opacity-70 rounded-none uppercase tracking-wide text-sm"
         >
-          <div>
-            <h3 className="text-lg font-medium text-center">Crea tu Cuenta</h3>
-            {errores && errores.general && (
-              <div className="p-3 -mb-5 text-red-700">
-                {errores.general}
-              </div>
-            )}
-
-            <div className="py-7">
-              <div className="flex flex-col mb-3">
-                <label className="mb-1">Nombre</label>
-                <input
-                  type="text"
-                  name="nombre"
-                  value={formData.nombre}
-                  onChange={handleChange}
-                  className="w-full border border-black text-black p-2"
-                />
-                {errores.nombre && (
-                  <p className="text-red-400 text-xs mt-1">
-                    {errores.nombre[0]}
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-col mb-3">
-                <label className="mb-1">email</label>
-                <input
-                  type="text"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="w-full border border-black text-black p-2"
-                />
-                {errores.email && (
-                  <p className="text-red-400 text-xs mt-1">
-                    {errores.email[0]}
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-col">
-                <label className="mb-1">password</label>
-                <input
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="w-full border border-black text-black p-2"
-                />
-                {errores.password && (
-                  <ul className="text-red-400 text-xs mt-1 list-disc list-inside">
-                    {errores.password.map((err, index) => (
-                      <li key={index}>{err}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={cargando}
-              className="w-full bg-blue-700 text-white font-medium py-3"
-            >
-              {cargando ? "registrando....." : "registrarse"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </>
+          {cargando ? "Registrando..." : "Crear Cuenta"}
+        </button>
+      </form>
+    </div>
   );
 }
 
