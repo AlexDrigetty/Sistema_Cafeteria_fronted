@@ -1,5 +1,7 @@
+// Navbar.jsx
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import { ShoppingBag, User } from "lucide-react";
 
 function Navbar({ cantidadItems, onAbrirCarrito }) {
   const { usuario, estaAutenticado, logout } = useAuth();
@@ -11,65 +13,55 @@ function Navbar({ cantidadItems, onAbrirCarrito }) {
   };
 
   return (
-    <header className="bg-[#1f1611] text-white border-b border-[#3e2c23] px-8 py-4 sticky top-0 z-40">
-      <div className="flex justify-between items-center max-w-6xl mx-auto">
-        <div className="font-bold text-2xl text-amber-500 tracking-wide">
-          <Link to="/">AmberCafe</Link>
+    <header className="bg-white text-[#1E3932] border-b border-gray-200 sticky top-0 z-40">
+      <div className="flex justify-between items-center max-w-7xl mx-auto px-6 py-4">
+        {/* Logo */}
+        <div className="font-extrabold text-2xl text-[#006241] tracking-tighter">
+          <Link to="/">AmberCafe.</Link>
         </div>
 
-        <nav className="hidden sm:flex gap-8 text-sm font-medium text-gray-300">
-          <Link to="/" className="hover:text-amber-400 transition">
-            Inicio
-          </Link>
-          <a href="#" className="hover:text-amber-400 transition">
-            Pedidos
-          </a>
+        {/* Links */}
+        <nav className="hidden md:flex gap-8 text-sm font-medium">
+          <Link to="/" className="hover:text-[#006241] transition-colors">Inicio</Link>
+          <a href="#" className="hover:text-[#006241] transition-colors">Menú</a>
+          <a href="#" className="hover:text-[#006241] transition-colors">Recompensas</a>
         </nav>
-        <div className="flex items-center gap-4">
+
+        {/* Acciones */}
+        <div className="flex items-center gap-6">
           {estaAutenticado ? (
-            <div className="flex items-center gap-4">
-              <span>hola, {usuario?.nombre || usuario?.email}</span>
-              <button onClick={handleCerrarSesion} className="text-sm font-bold">
-                salir
+            <div className="flex items-center gap-4 text-sm font-medium">
+              <span className="text-gray-600 hidden sm:block">
+                Hola, {usuario?.nombre.split(' ')[0] || "Cliente"}
+              </span>
+              <button 
+                onClick={handleCerrarSesion} 
+                className="text-[#006241] border border-[#006241] px-4 py-1.5 hover:bg-[#006241] hover:text-white transition-colors"
+              >
+                Salir
               </button>
             </div>
           ) : (
-            <>
-              <Link
-                to="/login"
-                className="text-sm font-medium text-gray-300 hover:text-amber-400 transition"
-              >
-                Login
+            <div className="flex items-center gap-4 text-sm font-medium">
+              <Link to="/login" className="hidden sm:flex items-center gap-1 hover:text-[#006241]">
+                <User className="w-4 h-4" /> Iniciar Sesión
               </Link>
-              <Link
-                to="/registro"
-                className="text-sm font-medium bg-amber-600/20 text-amber-400 border border-amber-500/30 hover:bg-amber-600 hover:text-white px-4 py-1.5 rounded-lg transition"
+              <Link 
+                to="/registro" 
+                className="border border-[#006241] text-[#006241] hover:bg-[#006241] hover:text-white px-4 py-1.5 transition-colors"
               >
                 Registro
               </Link>
-            </>
+            </div>
           )}
 
           <button
             onClick={onAbrirCarrito}
-            className="relative flex items-center gap-2 bg-amber-600 hover:bg-amber-500 text-white p-2.5 rounded-full transition shadow cursor-pointer"
-            aria-label="Abrir carrito"
+            className="relative flex items-center justify-center p-2 text-[#1E3932] hover:text-[#006241] transition cursor-pointer"
           >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
-              />
-            </svg>
+            <ShoppingBag className="w-6 h-6" />
             {cantidadItems > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-emerald-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full shadow">
+              <span className="absolute -top-1 -right-1 bg-[#006241] text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center">
                 {cantidadItems}
               </span>
             )}

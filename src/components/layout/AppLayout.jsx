@@ -1,7 +1,7 @@
 import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
 import PanelLateral from "../ui/PanelLateral";
-import ResumenPedidos from "../cafeteria/ResumenPedidos";
+import ResumenPedidos from "../shop/ResumenPedidos";
 import { useCarrito } from "../../hooks/useCarrito";
 
 export function AppLayout() {
@@ -17,17 +17,20 @@ export function AppLayout() {
   } = useCarrito();
 
   return (
-    <div className="bg-[#1a120b] min-h-screen">
+    <div className="bg-[#F8F9FA] min-h-screen font-sans">
       {mensajeExito && (
-        <div className="fixed top-6 right-9 z-50 bg-green-600 p-4 text-white rounded-xl">
-          {mensajeExito}
-          <button onClick={() => setMensajeExito(null)} className="ml-4">
+        <div className="fixed top-6 right-9 z-50 bg-[#006241] p-4 text-white rounded-xl shadow-lg flex items-center gap-4 animate-in slide-in-from-top-4">
+          <span className="font-medium">{mensajeExito}</span>
+          <button
+            onClick={() => setMensajeExito(null)}
+            className="hover:opacity-80"
+          >
             ✕
           </button>
         </div>
       )}
       {mensajeError && (
-        <div className="fixed top-20 right-9 z-50 bg-red-600 p-4 text-white rounded-xl">
+        <div className="fixed top-20 right-9 z-50 bg-red-600 p-4 text-white rounded-xl shadow-lg">
           {mensajeError}
         </div>
       )}
